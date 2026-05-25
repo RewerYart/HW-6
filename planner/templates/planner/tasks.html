@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Планувальник задач на день</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 20px;
+            color: #333;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #3498db;
+            margin-top: 30px;
+        }
+        ol {
+            padding-left: 20px;
+        }
+        li {
+            padding: 8px 12px;
+            margin: 2px 0;
+            border-radius: 4px;
+            list-style-position: outside;
+        }
+        .time {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-left: 8px;
+        }
+        .done {
+            text-decoration: line-through;
+            color: #95a5a6;
+        }
+        .done-label {
+            color: #27ae60;
+            font-size: 0.85em;
+            font-style: italic;
+            margin-left: 6px;
+        }
+        .empty {
+            text-align: center;
+            color: #95a5a6;
+            font-size: 1.2em;
+            margin-top: 60px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Планувальник задач на день</h1>
+
+{% if tasks %}
+    {% for category, task_list in grouped_tasks.items %}
+        <h2>{{ category }}</h2>
+        <ol>
+            {% for task in task_list %}
+                <li style="background-color: {% cycle '#ffffff' '#e8f4f8' %};">
+                    {% if task.completed %}
+                        <span class="done">{{ task.title }}</span>
+                        <span class="time">{{ task.time }}</span>
+                        <span class="done-label">(виконано)</span>
+                    {% else %}
+                        {{ task.title }}
+                        <span class="time">{{ task.time }}</span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+        {% resetcycle %}
+    {% endfor %}
+{% else %}
+    <p class="empty">На сьогодні задач немає</p>
+{% endif %}
+
+</body>
+</html>
