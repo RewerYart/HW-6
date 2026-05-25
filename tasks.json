@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "title": "Ранкова зарядка",
+    "time": "07:00",
+    "completed": true,
+    "category": "Здоров'я"
+  },
+  {
+    "id": 2,
+    "title": "Сніданок",
+    "time": "08:00",
+    "completed": true,
+    "category": "Здоров'я"
+  },
+  {
+    "id": 3,
+    "title": "Обід",
+    "time": "13:00",
+    "completed": true,
+    "category": "Здоров'я"
+  },
+  {
+    "id": 4,
+    "title": "Підготувати звіт",
+    "time": "10:00",
+    "completed": false,
+    "category": "Робота"
+  },
+  {
+    "id": 5,
+    "title": "Нарада з командою",
+    "time": "11:30",
+    "completed": true,
+    "category": "Робота"
+  },
+  {
+    "id": 6,
+    "title": "Відповісти на листи",
+    "time": "15:00",
+    "completed": false,
+    "category": "Робота"
+  },
+  {
+    "id": 7,
+    "title": "Пройти урок Django",
+    "time": "19:00",
+    "completed": false,
+    "category": "Навчання"
+  },
+  {
+    "id": 8,
+    "title": "Читання книги",
+    "time": "21:00",
+    "completed": false,
+    "category": "Навчання"
+  }
+]

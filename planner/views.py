@@ -1,24 +1,66 @@
-from django.shortcuts import render
 from collections import defaultdict
 
-TASKS = [
-    {'title': 'Ранкова зарядка',    'time': '07:00', 'completed': True,  'category': "Здоров'я"},
-    {'title': 'Сніданок',           'time': '08:00', 'completed': True,  'category': "Здоров'я"},
-    {'title': 'Обід',               'time': '13:00', 'completed': False, 'category': "Здоров'я"},
-    {'title': 'Підготувати звіт',   'time': '10:00', 'completed': False, 'category': 'Робота'},
-    {'title': 'Нарада з командою',  'time': '11:30', 'completed': True,  'category': 'Робота'},
-    {'title': 'Відповісти на листи','time': '15:00', 'completed': False, 'category': 'Робота'},
-    {'title': 'Пройти урок Django', 'time': '19:00', 'completed': False, 'category': 'Навчання'},
-    {'title': 'Читання книги',      'time': '21:00', 'completed': False, 'category': 'Навчання'},
-]
+from django.shortcuts import render, redirect
+
+from .forms import TaskForm
+from .storage import TaskStorage
+
+storage = TaskStorage()
 
 
 def tasks_view(request):
+    tasks = storage.all()
     grouped = defaultdict(list)
-    for task in TASKS:
+    for task in tasks:
         grouped[task['category']].append(task)
-
     return render(request, 'planner/tasks.html', {
-        'tasks': TASKS,
+        'tasks': tasks,
         'grouped_tasks': dict(grouped),
+        'form': TaskForm(),
     })
+
+
+def add_task(request):
+    if request.method == 'POST':
+        form = TaskForm(request.POST)
+        if form.is_valid():
+            storage.add({
+                'title': form.cleaned_data['title'],
+                'time': form.cleaned_data['time'].strftime('%H:%M'),
+                'category': form.cleaned_data['category'],
+            })
+    return redirect('tasks')
+
+
+def delete_task(request, task_id):
+    if request.method == 'POST':
+        storage.delete(task_id)
+    return redirect('tasks')
+
+
+def toggle_task(request, task_id):
+    if request.method == 'POST':
+        storage.toggle(task_id)
+    return redirect('tasks')
+
+
+def edit_task(request, task_id):
+    task = storage.get(task_id)
+    if task is None:
+        return redirect('tasks')
+    if request.method == 'POST':
+        form = TaskForm(request.POST)
+        if form.is_valid():
+            storage.update(task_id, {
+                'title': form.cleaned_data['title'],
+                'time': form.cleaned_data['time'].strftime('%H:%M'),
+                'category': form.cleaned_data['category'],
+            })
+            return redirect('tasks')
+    else:
+        form = TaskForm(initial={
+            'title': task['title'],
+            'time': task['time'],
+            'category': task['category'],
+        })
+    return render(request, 'planner/edit.html', {'form': form, 'task': task})

@@ -4,12 +4,14 @@
     <meta charset="UTF-8">
     <title>Планувальник задач на день</title>
     <style>
+        * { box-sizing: border-box; }
         body {
             font-family: Arial, sans-serif;
-            max-width: 700px;
+            max-width: 750px;
             margin: 40px auto;
             padding: 0 20px;
             color: #333;
+            background: #f9f9f9;
         }
         h1 {
             text-align: center;
@@ -17,39 +19,69 @@
             border-bottom: 2px solid #3498db;
             padding-bottom: 10px;
         }
-        h2 {
-            color: #3498db;
-            margin-top: 30px;
+        h2 { color: #3498db; margin-top: 28px; }
+
+        /* Add form */
+        .add-form {
+            background: #fff;
+            border: 1px solid #dce3ea;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
         }
-        ol {
-            padding-left: 20px;
-        }
-        li {
-            padding: 8px 12px;
-            margin: 2px 0;
+        .add-form h3 { margin: 0 0 12px; color: #2c3e50; font-size: 1em; }
+        .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+        .form-row label { display: block; font-size: 0.8em; color: #666; margin-bottom: 3px; }
+        .form-row input {
+            border: 1px solid #ccc;
             border-radius: 4px;
-            list-style-position: outside;
+            padding: 6px 10px;
+            font-size: 0.95em;
+            width: 100%;
         }
-        .time {
-            color: #7f8c8d;
-            font-size: 0.9em;
-            margin-left: 8px;
+        .field-title { flex: 3; min-width: 180px; }
+        .field-time  { flex: 1; min-width: 100px; }
+        .field-cat   { flex: 2; min-width: 130px; }
+        .form-errors { color: #c0392b; font-size: 0.85em; margin-top: 6px; }
+
+        /* Task list */
+        ol { padding-left: 20px; margin: 0; }
+        li {
+            padding: 9px 12px;
+            margin: 3px 0;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
-        .done {
-            text-decoration: line-through;
-            color: #95a5a6;
+        .task-text { flex: 1; }
+        .task-time { color: #7f8c8d; font-size: 0.88em; white-space: nowrap; }
+        .done .task-text { text-decoration: line-through; color: #95a5a6; }
+        .done-label { color: #27ae60; font-size: 0.82em; font-style: italic; }
+
+        /* Buttons */
+        .btn {
+            border: none;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 0.82em;
+            cursor: pointer;
+            white-space: nowrap;
         }
-        .done-label {
-            color: #27ae60;
-            font-size: 0.85em;
-            font-style: italic;
-            margin-left: 6px;
-        }
+        .btn-toggle  { background: #ecf0f1; color: #555; }
+        .btn-toggle:hover { background: #dfe6e9; }
+        .btn-edit    { background: #3498db; color: #fff; text-decoration: none; }
+        .btn-edit:hover { background: #2980b9; }
+        .btn-delete  { background: #e74c3c; color: #fff; }
+        .btn-delete:hover { background: #c0392b; }
+        .btn-add     { background: #27ae60; color: #fff; padding: 7px 18px; font-size: 0.95em; }
+        .btn-add:hover { background: #219a52; }
+
         .empty {
             text-align: center;
             color: #95a5a6;
-            font-size: 1.2em;
-            margin-top: 60px;
+            font-size: 1.15em;
+            margin-top: 50px;
         }
     </style>
 </head>
@@ -57,20 +89,64 @@
 
 <h1>Планувальник задач на день</h1>
 
+<!-- Форма додавання -->
+<div class="add-form">
+    <h3>Нове завдання</h3>
+    <form method="post" action="{% url 'add_task' %}">
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="field-title">
+                <label>{{ form.title.label }}</label>
+                {{ form.title }}
+            </div>
+            <div class="field-time">
+                <label>{{ form.time.label }}</label>
+                {{ form.time }}
+            </div>
+            <div class="field-cat">
+                <label>{{ form.category.label }}</label>
+                {{ form.category }}
+            </div>
+            <div>
+                <button type="submit" class="btn btn-add">Додати</button>
+            </div>
+        </div>
+        {% if form.errors %}
+            <div class="form-errors">Перевірте правильність заповнення форми.</div>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Список задач -->
 {% if tasks %}
     {% for category, task_list in grouped_tasks.items %}
         <h2>{{ category }}</h2>
         <ol>
             {% for task in task_list %}
-                <li style="background-color: {% cycle '#ffffff' '#e8f4f8' %};">
+                <li class="{% if task.completed %}done{% endif %}" style="background-color: {% cycle '#ffffff' '#e8f4f8' %};">
+                    <span class="task-text">{{ task.title }}</span>
+                    <span class="task-time">{{ task.time }}</span>
                     {% if task.completed %}
-                        <span class="done">{{ task.title }}</span>
-                        <span class="time">{{ task.time }}</span>
                         <span class="done-label">(виконано)</span>
-                    {% else %}
-                        {{ task.title }}
-                        <span class="time">{{ task.time }}</span>
                     {% endif %}
+
+                    <!-- Відмітити / зняти відмітку -->
+                    <form method="post" action="{% url 'toggle_task' task.id %}" style="margin:0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-toggle">
+                            {% if task.completed %}↩ Скасувати{% else %}✓ Виконано{% endif %}
+                        </button>
+                    </form>
+
+                    <!-- Редагувати -->
+                    <a href="{% url 'edit_task' task.id %}" class="btn btn-edit">✎ Змінити</a>
+
+                    <!-- Видалити -->
+                    <form method="post" action="{% url 'delete_task' task.id %}" style="margin:0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-delete"
+                                onclick="return confirm('Видалити завдання?')">✕</button>
+                    </form>
                 </li>
             {% endfor %}
         </ol>
